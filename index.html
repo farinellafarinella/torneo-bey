@@ -1,0 +1,826 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Gestore Tornei Svizzera + Top Cut</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --ink: #111111;
+      --muted: #5c5c5c;
+      --accent: #c1121f;
+      --accent-2: #780000;
+      --panel: #ffffff;
+      --line: #e1e1e1;
+      --ok: #1f7a1f;
+      --danger: #c1121f;
+      --shadow: rgba(0, 0, 0, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: linear-gradient(180deg, #ffffff 0%, #f6f6f6 100%);
+      color: var(--ink);
+      font-family: "IBM Plex Sans", "Trebuchet MS", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .wrap {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 28px 18px 72px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+    }
+
+    h1 {
+      font-family: "Bebas Neue", "Impact", sans-serif;
+      letter-spacing: 1px;
+      font-size: 38px;
+      margin: 0;
+    }
+
+    .status {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .status span {
+      background: #f5f5f5;
+      border: 1px solid var(--line);
+      padding: 6px 10px;
+      border-radius: 999px;
+    }
+
+    section {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      box-shadow: 0 8px 20px var(--shadow);
+      padding: 20px;
+      margin-bottom: 22px;
+    }
+
+    section h2 {
+      margin-top: 0;
+      font-family: "Bebas Neue", "Impact", sans-serif;
+      letter-spacing: 1px;
+      font-size: 26px;
+    }
+
+    .grid {
+      display: grid;
+      gap: 16px;
+    }
+
+    .grid.two {
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 140px;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      font-family: inherit;
+      font-size: 15px;
+      background: #fff;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      font-family: inherit;
+      font-size: 15px;
+      background: #fff;
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    input[type="number"], select {
+      width: 100%;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      font-family: inherit;
+      font-size: 15px;
+      background: #fff;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 14px;
+      padding: 12px 18px;
+      font-weight: 600;
+      font-size: 15px;
+      background: var(--accent);
+      color: #fff;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+      box-shadow: 0 6px 12px rgba(193, 18, 31, 0.2);
+    }
+
+    button:hover { transform: translateY(-1px); }
+    button:active { transform: translateY(0); filter: brightness(0.95); }
+
+    button.secondary {
+      background: var(--accent-2);
+      box-shadow: 0 6px 12px rgba(120, 0, 0, 0.2);
+    }
+
+    button.ghost {
+      background: transparent;
+      color: var(--ink);
+      border: 1px solid var(--line);
+      box-shadow: none;
+    }
+
+    button.danger {
+      background: var(--danger);
+      box-shadow: 0 6px 12px rgba(155, 44, 44, 0.2);
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .actions input[type="text"] {
+      flex: 1;
+      min-width: 180px;
+    }
+
+    .muted { color: var(--muted); }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 8px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .pair {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 10px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #ffffff;
+    }
+
+    .badge {
+      font-size: 12px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: #f0f0f0;
+    }
+
+    .pick {
+      width: 100%;
+      border: 1px solid var(--line);
+      background: #ffffff;
+      color: var(--ink);
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-weight: 600;
+      text-align: left;
+      transition: border-color 0.18s ease, background 0.18s ease, color 0.18s ease;
+    }
+
+    .pick.winner {
+      border-color: var(--ok);
+      background: #e7f6ea;
+      color: #0f5f2a;
+    }
+
+    .pick.disabled {
+      opacity: 0.55;
+      cursor: default;
+    }
+
+    .bracket {
+      display: grid;
+      gap: 12px;
+    }
+
+    .round {
+      border: 1px dashed var(--line);
+      padding: 10px;
+      border-radius: 12px;
+      background: #ffffff;
+    }
+
+    .round h3 {
+      margin: 4px 0 10px;
+      font-size: 18px;
+      font-family: "Bebas Neue", "Impact", sans-serif;
+      letter-spacing: 1px;
+    }
+
+    .champion {
+      text-align: center;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--ok);
+    }
+
+    .hidden { display: none; }
+
+    @media (max-width: 820px) {
+      .wrap { padding: 24px 16px 64px; }
+      h1 { font-size: 34px; }
+      section { padding: 18px; }
+    }
+
+    @media (max-width: 720px) {
+      h1 { font-size: 32px; }
+      .pair { grid-template-columns: 1fr; }
+      .actions { gap: 12px; }
+      button { width: 100%; padding: 14px 18px; }
+      .actions input[type="text"] { width: 100%; }
+    }
+
+    @media (max-width: 480px) {
+      h1 { font-size: 30px; }
+      input[type="number"], select, input[type="text"], textarea { font-size: 16px; }
+      button { font-size: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Gestore Tornei Svizzera + Top Cut</h1>
+      <div class="actions">
+        <button id="resetTournamentHeader" class="danger">Reset torneo</button>
+        <div class="status" id="status"></div>
+      </div>
+    </header>
+
+    <section id="setup">
+      <h2>Setup torneo</h2>
+      <div class="grid two">
+        <div>
+          <label for="playerName">Inserisci giocatore</label>
+          <div class="actions">
+            <input id="playerName" type="text" placeholder="Mario Rossi" />
+            <button id="addPlayer">Aggiungi</button>
+          </div>
+          <div id="playerList" class="muted" style="margin-top: 10px;"></div>
+        </div>
+        <div class="grid">
+          <div>
+            <label for="rounds">Numero round svizzeri</label>
+            <input id="rounds" type="number" min="1" max="20" value="3" />
+          </div>
+          <div class="actions">
+            <button id="startTournament">Avvia torneo</button>
+          </div>
+          <p class="muted">Il torneo salva automaticamente lo stato in localStorage.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="swiss" class="hidden">
+      <h2>Round svizzeri</h2>
+      <div class="actions" style="margin-bottom: 10px;">
+        <button id="generateRound">Genera round</button>
+        <button id="confirmResults" class="secondary">Conferma risultati</button>
+      </div>
+      <div id="roundInfo" class="muted"></div>
+      <div id="pairings"></div>
+    </section>
+
+    <section id="standings" class="hidden">
+      <h2>Classifica</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Giocatore</th>
+            <th>Vittorie</th>
+          </tr>
+        </thead>
+        <tbody id="standingsBody"></tbody>
+      </table>
+    </section>
+
+    <section id="topcut" class="hidden">
+      <h2>Top Cut</h2>
+      <div class="grid two">
+        <div>
+          <label for="topSize">Dimensione Top Cut</label>
+          <select id="topSize">
+            <option value="4">Top 4</option>
+            <option value="8">Top 8</option>
+            <option value="16">Top 16</option>
+          </select>
+        </div>
+        <div class="actions" style="align-items: flex-end;">
+          <button id="startTopCut">Avvia Top Cut</button>
+        </div>
+      </div>
+      <div id="bracket"></div>
+    </section>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "torneo_svizzera_state_v1";
+
+    const state = {
+      started: false,
+      players: [],
+      roundsTotal: 0,
+      currentRound: 0,
+      matches: [],
+      currentPairings: [],
+      topCut: null
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    const statusEl = $("status");
+    const playerNameInput = $("playerName");
+    const playerList = $("playerList");
+    const roundsInput = $("rounds");
+    const setupSection = $("setup");
+    const swissSection = $("swiss");
+    const standingsSection = $("standings");
+    const topCutSection = $("topcut");
+    const roundInfo = $("roundInfo");
+    const pairingsEl = $("pairings");
+    const standingsBody = $("standingsBody");
+    const topSizeSelect = $("topSize");
+    const bracketEl = $("bracket");
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function loadState() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      const data = JSON.parse(raw);
+      Object.assign(state, data);
+    }
+
+    function resetState() {
+      localStorage.removeItem(STORAGE_KEY);
+      Object.assign(state, {
+        started: false,
+        players: [],
+        roundsTotal: 0,
+        currentRound: 0,
+        matches: [],
+        currentPairings: [],
+        topCut: null
+      });
+      render();
+    }
+
+    function normalizeName(name) {
+      return name.trim();
+    }
+
+    function startTournament() {
+      state.roundsTotal = Number(roundsInput.value) || 0;
+      if (state.players.length < 2 || state.roundsTotal <= 0) {
+        alert("Inserisci almeno 2 giocatori e un numero di round valido.");
+        return;
+      }
+      state.players = state.players.map(player => ({
+        ...player,
+        wins: 0
+      }));
+      state.started = true;
+      state.currentRound = 0;
+      state.matches = [];
+      state.currentPairings = [];
+      state.topCut = null;
+      saveState();
+      render();
+    }
+
+    function playersByWins() {
+      return [...state.players].sort((a, b) => b.wins - a.wins || a.name.localeCompare(b.name));
+    }
+
+    function hasPlayed(playerA, playerB) {
+      return state.matches.some(match =>
+        (match.a === playerA.id && match.b === playerB.id) ||
+        (match.a === playerB.id && match.b === playerA.id)
+      );
+    }
+
+    function groupByWins(players) {
+      const groups = new Map();
+      players.forEach(player => {
+        const key = player.wins;
+        if (!groups.has(key)) groups.set(key, []);
+        groups.get(key).push(player);
+      });
+      return Array.from(groups.entries())
+        .sort((a, b) => b[0] - a[0])
+        .map(([, group]) => group);
+    }
+
+    function findOpponent(player, candidates) {
+      for (let i = 0; i < candidates.length; i++) {
+        if (!hasPlayed(player, candidates[i])) {
+          return candidates.splice(i, 1)[0];
+        }
+      }
+      return candidates.shift() || null;
+    }
+
+    function generatePairings() {
+      const players = playersByWins();
+      const groups = groupByWins(players);
+      const pairings = [];
+      let carry = [];
+
+      groups.forEach(group => {
+        const pool = [...carry, ...group];
+        carry = [];
+        while (pool.length >= 2) {
+          const player = pool.shift();
+          const opponent = findOpponent(player, pool);
+          if (opponent) {
+            pairings.push({
+              a: player.id,
+              b: opponent.id,
+              winner: null
+            });
+          } else {
+            carry.push(player);
+          }
+        }
+        if (pool.length === 1) {
+          carry.push(pool.shift());
+        }
+      });
+
+      if (carry.length) {
+        // Se resta un solo giocatore, l'ultimo riceve un bye implicito
+        const solo = carry[0];
+        pairings.push({
+          a: solo.id,
+          b: null,
+          winner: solo.id,
+          bye: true
+        });
+      }
+
+      state.currentPairings = pairings;
+      saveState();
+    }
+
+    function playerName(id) {
+      const player = state.players.find(p => p.id === id);
+      return player ? player.name : "";
+    }
+
+    function renderPairings() {
+      pairingsEl.innerHTML = "";
+      if (!state.currentPairings.length) return;
+
+      state.currentPairings.forEach((pairing) => {
+        const wrapper = document.createElement("div");
+        wrapper.className = "pair";
+
+        const left = document.createElement("button");
+        left.className = "pick";
+        left.textContent = playerName(pairing.a);
+        if (pairing.winner === pairing.a) left.classList.add("winner");
+
+        const center = document.createElement("div");
+        center.className = "badge";
+        center.textContent = pairing.b ? "VS" : "BYE";
+
+        const right = document.createElement("button");
+        right.className = "pick";
+        right.textContent = pairing.b ? playerName(pairing.b) : "-";
+        if (pairing.winner === pairing.b) right.classList.add("winner");
+        if (!pairing.b) right.classList.add("disabled");
+
+        if (pairing.b) {
+          left.addEventListener("click", () => {
+            pairing.winner = pairing.a;
+            saveState();
+            renderPairings();
+          });
+          right.addEventListener("click", () => {
+            pairing.winner = pairing.b;
+            saveState();
+            renderPairings();
+          });
+        } else {
+          left.classList.add("winner");
+          left.classList.add("disabled");
+        }
+
+        wrapper.append(left, center, right);
+        pairingsEl.appendChild(wrapper);
+      });
+    }
+
+    function confirmResults() {
+      const incomplete = state.currentPairings.some(pair => pair.b && !pair.winner);
+      if (incomplete) {
+        alert("Seleziona un vincitore per ogni match.");
+        return;
+      }
+
+      state.currentPairings.forEach(pair => {
+        if (pair.winner) {
+          const winner = state.players.find(p => p.id === pair.winner);
+          if (winner) winner.wins += 1;
+        }
+        state.matches.push({
+          round: state.currentRound,
+          a: pair.a,
+          b: pair.b,
+          winner: pair.winner
+        });
+      });
+
+      state.currentPairings = [];
+      saveState();
+      render();
+    }
+
+    function renderStandings() {
+      standingsBody.innerHTML = "";
+      const sorted = playersByWins();
+      sorted.forEach((player, idx) => {
+        const row = document.createElement("tr");
+        row.innerHTML = `
+          <td>${idx + 1}</td>
+          <td>${player.name}</td>
+          <td>${player.wins}</td>
+        `;
+        standingsBody.appendChild(row);
+      });
+    }
+
+    function generateTopCut() {
+      const size = Number(topSizeSelect.value);
+      const ranked = playersByWins();
+      const qualified = ranked.slice(0, size);
+      if (qualified.length < size) {
+        alert("Giocatori insufficienti per il Top Cut selezionato.");
+        return;
+      }
+
+      const rounds = [];
+      let current = qualified.map(p => ({ id: p.id, name: p.name }));
+      let roundIndex = 1;
+
+      while (current.length > 1) {
+        const matches = [];
+        for (let i = 0; i < current.length / 2; i++) {
+          const a = current[i];
+          const b = current[current.length - 1 - i];
+          matches.push({
+            a: a.id,
+            b: b.id,
+            winner: null
+          });
+        }
+        rounds.push({ round: roundIndex, matches });
+        current = new Array(current.length / 2).fill(null).map((_, idx) => ({
+          id: `W${roundIndex}-${idx + 1}`,
+          placeholder: true
+        }));
+        roundIndex++;
+      }
+
+      state.topCut = {
+        size,
+        rounds,
+        winner: null
+      };
+      saveState();
+      render();
+    }
+
+    function renderTopCut() {
+      bracketEl.innerHTML = "";
+      if (!state.topCut) return;
+
+      const bracket = document.createElement("div");
+      bracket.className = "bracket";
+
+      state.topCut.rounds.forEach((roundData, roundIdx) => {
+        const round = document.createElement("div");
+        round.className = "round";
+
+        const title = document.createElement("h3");
+        title.textContent = `Round ${roundData.round}`;
+        round.appendChild(title);
+
+        roundData.matches.forEach((match) => {
+          const row = document.createElement("div");
+          row.className = "pair";
+
+          const left = document.createElement("button");
+          left.className = "pick";
+          left.textContent = playerName(match.a) || match.a;
+          if (match.winner === match.a) left.classList.add("winner");
+
+          const center = document.createElement("div");
+          center.className = "badge";
+          center.textContent = "VS";
+
+          const right = document.createElement("button");
+          right.className = "pick";
+          right.textContent = playerName(match.b) || match.b;
+          if (match.winner === match.b) right.classList.add("winner");
+
+          left.addEventListener("click", () => {
+            match.winner = match.a;
+            advanceTopCut(roundIdx);
+          });
+          right.addEventListener("click", () => {
+            match.winner = match.b;
+            advanceTopCut(roundIdx);
+          });
+
+          row.append(left, center, right);
+          round.appendChild(row);
+        });
+
+        bracket.appendChild(round);
+      });
+
+      if (state.topCut.winner) {
+        const champ = document.createElement("div");
+        champ.className = "champion";
+        champ.textContent = `Campione: ${playerName(state.topCut.winner)}`;
+        bracket.appendChild(champ);
+      }
+
+      bracketEl.appendChild(bracket);
+    }
+
+    function advanceTopCut(roundIdx) {
+      const round = state.topCut.rounds[roundIdx];
+      const nextRound = state.topCut.rounds[roundIdx + 1];
+      const winners = round.matches.map(match => match.winner).filter(Boolean);
+
+      if (winners.length !== round.matches.length) {
+        saveState();
+        renderTopCut();
+        return;
+      }
+
+      if (nextRound) {
+        nextRound.matches.forEach((match, idx) => {
+          match.a = winners[idx * 2];
+          match.b = winners[idx * 2 + 1];
+          match.winner = null;
+        });
+        saveState();
+        renderTopCut();
+      } else {
+        state.topCut.winner = winners[0];
+        saveState();
+        renderTopCut();
+      }
+    }
+
+    function updateStatus() {
+      statusEl.innerHTML = "";
+      if (!state.started) return;
+      const chips = [
+        `Giocatori: ${state.players.length}`,
+        `Round: ${state.currentRound}/${state.roundsTotal}`,
+        `Match giocati: ${state.matches.length}`
+      ];
+      chips.forEach(text => {
+        const span = document.createElement("span");
+        span.textContent = text;
+        statusEl.appendChild(span);
+      });
+    }
+
+    function renderPlayerList() {
+      if (state.started) {
+        playerList.textContent = "";
+        return;
+      }
+      if (!state.players.length) {
+        playerList.textContent = "Nessun giocatore inserito.";
+        return;
+      }
+      const names = state.players.map(player => player.name).join(", ");
+      playerList.textContent = `Giocatori: ${names}`;
+    }
+
+    function nextPlayerId() {
+      const ids = state.players.map(p => Number(p.id.replace("P", "")) || 0);
+      const max = ids.length ? Math.max(...ids) : 0;
+      return `P${max + 1}`;
+    }
+
+    function addPlayer() {
+      if (state.started) return;
+      const name = normalizeName(playerNameInput.value);
+      if (!name) return;
+      const exists = state.players.some(p => p.name.toLowerCase() === name.toLowerCase());
+      if (exists) {
+        alert("Giocatore già presente.");
+        return;
+      }
+      state.players.push({ id: nextPlayerId(), name, wins: 0 });
+      playerNameInput.value = "";
+      saveState();
+      renderPlayerList();
+    }
+
+    function render() {
+      setupSection.classList.toggle("hidden", state.started);
+      swissSection.classList.toggle("hidden", !state.started);
+      standingsSection.classList.toggle("hidden", !state.started);
+      topCutSection.classList.toggle("hidden", !state.started);
+
+      if (!state.started) {
+        roundsInput.value = "3";
+      }
+
+      roundInfo.textContent = state.currentRound
+        ? `Round ${state.currentRound} di ${state.roundsTotal}`
+        : "Nessun round generato.";
+
+      renderPairings();
+      renderStandings();
+      renderTopCut();
+      renderPlayerList();
+      updateStatus();
+    }
+
+    $("startTournament").addEventListener("click", startTournament);
+    $("addPlayer").addEventListener("click", addPlayer);
+    playerNameInput.addEventListener("keypress", (event) => {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        addPlayer();
+      }
+    });
+    $("generateRound").addEventListener("click", () => {
+      if (state.currentRound >= state.roundsTotal) {
+        alert("Hai già completato tutti i round svizzeri.");
+        return;
+      }
+      if (state.currentPairings.length) {
+        alert("Conferma i risultati del round corrente prima di generarne un altro.");
+        return;
+      }
+      state.currentRound += 1;
+      generatePairings();
+      render();
+    });
+
+    $("confirmResults").addEventListener("click", confirmResults);
+    $("startTopCut").addEventListener("click", generateTopCut);
+    $("resetTournamentHeader").addEventListener("click", () => {
+      if (confirm("Sei sicuro di voler resettare il torneo?")) {
+        resetState();
+      }
+    });
+
+    loadState();
+    render();
+  </script>
+</body>
+</html>
